@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solar System & Stars — Academic Enhanced</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #eee;
+      height: 100vh; 
+      width: 100vw;
+      overflow: hidden;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    #solar-system {
+      position: relative;
+      width: 720px;
+      height: 720px;
+      z-index: 2;
+    }
+    .sun {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 120px; height: 120px;
+      margin-left: -60px; margin-top: -60px;
+      background: radial-gradient(circle at center, #fff700 0%, #fdbc09 40%, #aa6e00 90%);
+      border-radius: 50%;
+      box-shadow: 0 0 35px 15px #fadb0a inset, 0 0 60px 30px #fadb0a;
+      cursor: pointer;
+      z-index: 20;
+      transition: box-shadow 0.3s;
+    }
+    .sun:hover {
+      box-shadow: 0 0 80px 40px #ffd800cc, 0 0 40px 10px #ffd80099;
+    }
+    .orbit-ring {
+      position: absolute; border-radius: 50%; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      border: 1px dashed rgba(255,255,255,0.15);
+      z-index: 1;
+    }
+    .orbit-ring1 { width: 140px; height: 140px; }
+    .orbit-ring2 { width: 180px; height: 180px; }
+    .orbit-ring3 { width: 230px; height: 230px; }
+    .orbit-ring4 { width: 280px; height: 280px; }
+    .orbit-ring5 { width: 350px; height: 350px; }
+    .orbit-ring6 { width: 400px; height: 400px; }
+    .orbit-ring7 { width: 450px; height: 450px; }
+    .orbit-ring8 { width: 490px; height: 490px; }
+    .planet {
+      position: absolute; border-radius: 50%; cursor: pointer;
+      box-shadow: inset -3px -3px 8px rgba(0,0,0,0.65);
+      transition: transform 0.3s;
+      z-index: 15;
+    }
+    .planet:hover { transform: scale(1.25); }
+    .mercury { width: 12px; height: 12px; background: radial-gradient(circle at center, #b7b7b7, #6e6e6e); }
+    .venus { width: 19px; height: 19px; background: radial-gradient(circle at center, #e6d4a9, #ab9a66); }
+    .earth { width: 22px; height: 22px; background: radial-gradient(circle at center, #3a8ecf, #0b3d91); box-shadow: 0 0 12px 2px #5ce1ff90; }
+    .mars { width: 16px; height: 16px; background: radial-gradient(circle at center, #bb6f52, #6e3e20); }
+    .jupiter { width: 38px; height: 38px; background: radial-gradient(circle at center, #d2b48c, #9a7b4f); box-shadow: inset 0 5px 15px #fff9; }
+    .saturn { width: 32px; height: 32px; background: radial-gradient(circle at center, #cdbb99, #927f63); position: relative; }
+    .saturn::after {
+      content: ""; position: absolute; top:50%; left:50%;
+      width: 46px; height: 12px; margin-left: -23px; margin-top: -6px;
+      border-radius: 50%; border: 3px solid rgba(200,180,150,0.7);
+      background: transparent; box-shadow: 0 0 15px 2px #cab49066; pointer-events: none;
+    }
+    .uranus { width: 27px; height: 27px; background: radial-gradient(circle at center, #a3def7, #3a91bf); }
+    .neptune { width: 26px; height: 26px; background: radial-gradient(circle at center, #3469d9, #1d3b94); }
+    .star {
+      position: absolute; width: 13px; height: 13px; border-radius: 50%;
+      background: white; box-shadow: 0 0 10px 4px #fff, 0 0 2px 1px #b7f;
+      cursor: pointer; opacity: 0.88; transition: transform 0.15s, box-shadow 0.24s;
+      z-index: 25; outline: none;
+    }
+    .star:hover {
+      transform: scale(1.55);
+      box-shadow: 0 0 17px 8px #fff, 0 0 2px 1px #aaf;
+      opacity: 1;
+    }
+    #info-box {
+      position: fixed; top: 20px; right: 20px;
+      background: rgba(10,10,20,0.97);
+      padding: 38px; border-radius: 14px; max-width: 730px; width: 550px;
+      box-shadow: 0 0 46px #ececec54; display: none; font-size: 23px; line-height: 1.77;
+      color: #f0f0ea; max-height: 90vh; overflow-y: auto; z-index: 60;
+    }
+    #info-box.show { display: block; }
+    #info-box h2 {
+      margin: 0 0 15px 0;
+      font-size: 2.2em;
+      color: #ffe045;
+    }
+    #info-box table {
+      border-collapse: collapse;
+      margin: 18px 0 12px 0;
+      width: 100%;
+      font-size: 18px;
+    }
+    #info-box th, #info-box td {
+      border: 1px solid #bbb3;
+      padding: 7px 13px;
+      text-align: left;
+    }
+    #info-box th {
+      background: #383853;
+      color: #fff3b8;
+    }
+    #info-box tr:nth-child(even) td {
+      background: #24243577;
+    }
+    #close-info {
+      background: #fddb3a;
+      border: none;
+      padding: 16px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      width: 100%;
+      font-size: 23px;
+      box-shadow: 0 0 23px #fddb3aaa;
+      margin-top: 19px;
+      transition: background 0.25s;
+    }
+    #close-info:hover {
+      background: #ffe476;
+      color: #202020;
+    }
+  </style>
+</head>
+<body>
+  <div id="solar-system">
+    <div class="sun" aria-label="Sun" tabindex="0" role="button"
+      data-name="The Sun"
+      data-type="Star"
+      data-table='[["Type","Star (G2V, Yellow Dwarf)"],["Diameter","1,391,400 km"],["Mass","1.989 × 10^{30} kg"],["Luminosity","1 L☉"],["Surface Temp.","~5,500°C"],["Core Temp.","~15 million °C"],["Age","~4.6 billion years"],["Spectral Class","G2V"],["Color Index","+0.656"]]' >
+    </div>
+    <div class="orbit-ring orbit-ring1"></div>
+    <div class="orbit-ring orbit-ring2"></div>
+    <div class="orbit-ring orbit-ring3"></div>
+    <div class="orbit-ring orbit-ring4"></div>
+    <div class="orbit-ring orbit-ring5"></div>
+    <div class="orbit-ring orbit-ring6"></div>
+    <div class="orbit-ring orbit-ring7"></div>
+    <div class="orbit-ring orbit-ring8"></div>
+    <div class="planet mercury" data-name="Mercury" data-type="Planet"
+      data-table='[["Type","Terrestrial"],["Diameter","4,879 km"],["Mass","3.30 × 10^{23} kg"],["Gravity","3.7 m/s²"],["Orbital Period","88 days"],["Moons","0"],["Composition","Silicate rock, iron core"]]'
+    ></div>
+    <div class="planet venus" data-name="Venus" data-type="Planet"
+      data-table='[["Type","Terrestrial"],["Diameter","12,104 km"],["Mass","4.87 × 10^{24} kg"],["Gravity","8.87 m/s²"],["Orbital Period","225 days"],["Moons","0"],["Composition","Silicate rock, iron core"]]'
+    ></div>
+    <div class="planet earth" data-name="Earth" data-type="Planet"
+      data-table='[["Type","Terrestrial"],["Diameter","12,742 km"],["Mass","5.97 × 10^{24} kg"],["Gravity","9.81 m/s²"],["Orbital Period","365.25 days"],["Moons","1"],["Composition","Silicate rock, iron core, water"]]'
+    ></div>
+    <div class="planet mars" data-name="Mars" data-type="Planet"
+      data-table='[["Type","Terrestrial"],["Diameter","6,779 km"],["Mass","6.42 × 10^{23} kg"],["Gravity","3.71 m/s²"],["Orbital Period","687 days"],["Moons","2"],["Composition","Silicate rock, iron oxide"]]'
+    ></div>
+    <div class="planet jupiter" data-name="Jupiter" data-type="Planet"
+      data-table='[["Type","Gas Giant"],["Diameter","139,822 km"],["Mass","1.90 × 10^{27} kg"],["Gravity","24.79 m/s²"],["Orbital Period","11.9 years"],["Moons","95"],["Composition","Hydrogen, helium"]]'
+    ></div>
+    <div class="planet saturn" data-name="Saturn" data-type="Planet"
+      data-table='[["Type","Gas Giant"],["Diameter","116,464 km"],["Mass","5.68 × 10^{26} kg"],["Gravity","10.44 m/s²"],["Orbital Period","29.5 years"],["Moons","83"],["Composition","Hydrogen, helium"]]'
+    ></div>
+    <div class="planet uranus" data-name="Uranus" data-type="Planet"
+      data-table='[["Type","Ice Giant"],["Diameter","50,724 km"],["Mass","8.68 × 10^{25} kg"],["Gravity","8.87 m/s²"],["Orbital Period","84 years"],["Moons","27"],["Composition","Hydrogen, helium, methane"]]'
+    ></div>
+    <div class="planet neptune" data-name="Neptune" data-type="Planet"
+      data-table='[["Type","Ice Giant"],["Diameter","49,244 km"],["Mass","1.02 × 10^{26} kg"],["Gravity","11.15 m/s²"],["Orbital Period","164.8 years"],["Moons","14"],["Composition","Hydrogen, helium, methane"]]'
+    ></div>
+  </div>
+
+  <div id="info-box" role="dialog" aria-modal="true" aria-labelledby="info-title" aria-describedby="info-content">
+    <h2 id="info-title"></h2>
+    <div id="info-content"></div>
+    <button id="close-info" aria-label="Close info panel">Close</button>
+  </div>
+
+  <script>
+    const planets = document.querySelectorAll('.planet');
+    const sun = document.querySelector('.sun');
+    const infoBox = document.getElementById('info-box');
+    const infoTitle = document.getElementById('info-title');
+    const infoContent = document.getElementById('info-content');
+    const closeBtn = document.getElementById('close-info');
+
+    // Star data with position & properties
+    const starsData = [
+      { name: "Sirius (Alpha Canis Majoris)", x: 70, y: 100,
+        table: [["Type","Main Sequence (A1V)"],["Diameter","2,378,000 km"],["Mass","2.1 M☉"],["Luminosity","25.4 L☉"],["Distance","8.6 ly"],["Spectral Class","A1V"],["Color Index","+0.009"],["Companions","White Dwarf"]],
+      },
+      { name: "Betelgeuse (Alpha Orionis)", x: 530, y: 120,
+        table: [["Type","Red Supergiant"],["Diameter","1,000,000,000 km"],["Mass","11+ M☉"],["Luminosity","~100,000 L☉"],["Distance","700 ly"],["Spectral Class","M2Iab"],["Color Index","+1.85"]],
+      },
+      { name: "Rigel (Beta Orionis)", x: 420, y: 540,
+        table: [["Type","Blue Supergiant"],["Diameter","78,000,000 km"],["Mass","21 M☉"],["Luminosity","120,000 L☉"],["Distance","860 ly"],["Spectral Class","B8Iae"],["Color Index","-0.03"]],
+      },
+      { name: "Vega (Alpha Lyrae)", x: 100, y: 480,
+        table: [["Type","Main Sequence (A0V)"],["Diameter","2,500,000 km"],["Mass","2.135 M☉"],["Luminosity","40.12 L☉"],["Distance","25 ly"],["Spectral Class","A0V"],["Color Index","+0.00"]],
+      },
+      { name: "Polaris (Alpha Ursae Minoris)", x: 320, y: 60,
+        table: [["Type","Yellow Supergiant"],["Diameter","44,000,000 km"],["Mass","5.4 M☉"],["Luminosity","1,260 L☉"],["Distance","433 ly"],["Spectral Class","F7Ib"],["Color Index","+0.60"]],
+      },
+      { name: "Proxima Centauri", x: 580, y: 340,
+        table: [["Type","Red Dwarf (M5.5Ve)"],["Diameter","200,000 km"],["Mass","0.123 M☉"],["Luminosity","0.0017 L☉"],["Distance","4.24 ly"],["Spectral Class","M5.5Ve"],["Color Index","+1.82"],["Exoplanets","2"]],
+      },
+      { name: "Aldebaran (Alpha Tauri)", x: 160, y: 200,
+        table: [["Type","Red Giant (K5+ III)"],["Diameter","61,760,000 km"],["Mass","1.16 M☉"],["Luminosity","400 L☉"],["Distance","65 ly"],["Spectral Class","K5+ III"],["Color Index","+1.54"]],
+      },
+      { name: "Arcturus (Alpha Bootis)", x: 500, y: 450,
+        table: [["Type","Orange Giant (K1.5IIIpe)"],["Diameter","35,960,000 km"],["Mass","1.08 M☉"],["Luminosity","170 L☉"],["Distance","36.7 ly"],["Spectral Class","K1.5IIIpe"],["Color Index","+1.23"]],
+      }
+    ];
+
+    // Add stars to solar system
+    starsData.forEach(star => {
+      const starEl = document.createElement('div');
+      starEl.className = 'star';
+      starEl.style.left = star.x + "px";
+      starEl.style.top = star.y + "px";
+      starEl.setAttribute('data-name', star.name);
+      starEl.addEventListener('click', e => {
+        e.stopPropagation();
+        showInfoBox(star.name, star.table, true);
+      });
+      document.getElementById('solar-system').appendChild(starEl);
+    });
+
+    function renderTableRows(rows) {
+      return rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+    }
+
+    function renderSpectralClass(name, isStar) {
+      if (!isStar) return '';
+      const starSpectral = {
+        "The Sun": ["G2V", "+0.656", "Main Sequence", "Main sequence star fusing hydrogen into helium."],
+        "Sirius (Alpha Canis Majoris)": ["A1V", "+0.009", "Main Sequence", "Brightest star in the night sky."],
+        "Betelgeuse (Alpha Orionis)": ["M2Iab", "+1.85", "Supergiant", "Near end of life, will supernova."],
+        "Rigel (Beta Orionis)": ["B8Iae", "-0.03", "Supergiant", "Young, hot, luminous blue star."],
+        "Vega (Alpha Lyrae)": ["A0V", "+0.00", "Main Sequence", "Used for brightness calibration."],
+        "Polaris (Alpha Ursae Minoris)": ["F7Ib", "+0.60", "Supergiant", "Current northern pole star."],
+        "Proxima Centauri": ["M5.5Ve", "+1.82", "Main Sequence", "Closest star to Sun."],
+        "Aldebaran (Alpha Tauri)": ["K5+ III", "+1.54", "Giant", "Orange giant star."],
+        "Arcturus (Alpha Bootis)": ["K1.5IIIpe", "+1.23", "Giant", "Bright orange giant."]
+      };
+      let sp = starSpectral[name] || starSpectral["The Sun"];
+      return `<div style="margin:10px 0 15px 0;">
+        <strong>Spectral Class:</strong> ${sp[0]} <br>
+        <strong>Color Index (B‑V):</strong> ${sp[1]} <br>
+        <strong>Evolutionary Stage:</strong> ${sp[2]} <br>
+        <em>${sp[3]}</em>
+      </div>`;
+    }
+
+    function getPlanetExtra(type) {
+      const typeExtra = {
+        "Terrestrial": `<p><b>Terrestrial Planets</b> have solid rocky surfaces and thin atmospheres. They are diverse in geology and climate.</p>`,
+        "Gas Giant": `<p><b>Gas Giants</b> are mostly hydrogen and helium with deep atmospheres and many moons.</p>`,
+        "Ice Giant": `<p><b>Ice Giants</b> have icy materials, methane giving a blue tint, and slushy interiors.</p>`
+      };
+      return typeExtra[type] || "";
+    }
+
+    function showInfoBox(name, table, isStar) {
+      infoTitle.textContent = name;
+      infoContent.innerHTML =
+        `<table>${renderTableRows(table)}</table>` +
+        renderSpectralClass(name, isStar) +
+        (!isStar ? getPlanetExtra(table[0][1]) : "");
+      infoBox.classList.add('show');
+    }
+
+    [...planets, sun].forEach(elem => {
+      elem.addEventListener('click', e => {
+        e.stopPropagation();
+        const name = elem.getAttribute('data-name');
+        const isStar = elem.classList.contains('sun') || elem.getAttribute('data-type') === "Star";
+        const table = JSON.parse(elem.getAttribute('data-table') || '[]');
+        showInfoBox(name, table, isStar);
+      });
+    });
+
+    closeBtn.addEventListener('click', () => infoBox.classList.remove('show'));
+    window.addEventListener('click', e => {
+      if (!infoBox.contains(e.target)) infoBox.classList.remove('show');
+    });
+
+    // Planets orbit animation
+    const orbitRadii = [70, 90, 115, 140, 175, 200, 225, 245];
+    const orbitSpeeds = [0.04, 0.015, 0.01, 0.008, 0.002, 0.0015, 0.001, 0.0008];
+    const angles = orbitRadii.map(() => Math.random() * 2 * Math.PI);
+
+    function animate() {
+      planets.forEach((planet, i) => {
+        angles[i] += orbitSpeeds[i];
+        const x = 360 + orbitRadii[i] * Math.cos(angles[i]) - planet.offsetWidth / 2;
+        const y = 360 + orbitRadii[i] * Math.sin(angles[i]) - planet.offsetHeight / 2;
+        planet.style.left = `${x}px`;
+        planet.style.top = `${y}px`;
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
